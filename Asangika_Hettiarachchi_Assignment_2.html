@@ -9324,12 +9324,18 @@ Testing target: (102,)
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Create five house-price categories for Logistic Regression</span>
 
-<span class="n">y_train_category</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">qcut</span><span class="p">(</span>
+<span class="n">y_train_category</span><span class="p">,</span> <span class="n">medv_bins</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">qcut</span><span class="p">(</span>
     <span class="n">y_train</span><span class="p">,</span>
     <span class="n">q</span><span class="o">=</span><span class="mi">5</span><span class="p">,</span>
     <span class="n">labels</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">retbins</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
     <span class="n">duplicates</span><span class="o">=</span><span class="s2">"drop"</span>
 <span class="p">)</span>
+
+<span class="c1"># Extend the first and last boundaries to include</span>
+<span class="c1"># test values outside the training MEDV range</span>
+<span class="n">medv_bins</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">=</span> <span class="o">-</span><span class="n">np</span><span class="o">.</span><span class="n">inf</span>
+<span class="n">medv_bins</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">=</span> <span class="n">np</span><span class="o">.</span><span class="n">inf</span>
 
 <span class="nb">print</span><span class="p">(</span><span class="s2">"House price categories created successfully!"</span><span class="p">)</span>
 <span class="nb">print</span><span class="p">(</span><span class="n">y_train_category</span><span class="o">.</span><span class="n">value_counts</span><span class="p">()</span><span class="o">.</span><span class="n">sort_index</span><span class="p">())</span>
@@ -9512,8 +9518,9 @@ Name: count, dtype: int64
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Question-4:-Predict-MEDV-on-the-Test-Data">Question 4: Predict MEDV on the Test Data<a class="anchor-link" href="#Question-4:-Predict-MEDV-on-the-Test-Data">¶</a></h2><p>Use the trained machine learning models to predict the median value of owner-occupied homes (MEDV) using the test dataset.</p>
-<p>The predictions from all seven models will be compared with the actual MEDV values.</p>
+<h2 id="Question-4:-Predict-MEDV-on-the-Test-Data">Question 4: Predict MEDV on the Test Data<a class="anchor-link" href="#Question-4:-Predict-MEDV-on-the-Test-Data">¶</a></h2><p>Use the trained machine learning models to make predictions on the test dataset.</p>
+<p>Six models predict the continuous median value of owner-occupied homes (MEDV). Logistic Regression predicts one of five house-price categories instead of a continuous MEDV value.</p>
+<p>The predictions from all seven models will be examined and compared with the actual test data, taking into account the difference in prediction types.</p>
 </div>
 </div>
 </div>
@@ -9994,7 +10001,7 @@ Name: count, dtype: int64
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
 <h3 id="Question-5-%E2%80%93-Results-and-Interpretation">Question 5 – Results and Interpretation<a class="anchor-link" href="#Question-5-%E2%80%93-Results-and-Interpretation">¶</a></h3><p>The predictive system successfully generated predictions for a new house sample using all seven trained models.</p>
 <p>The regression models produced estimated MEDV values ranging from approximately 21.60 to 26.13. Linear Regression and Ridge Regression produced very similar predictions, while XGBoost generated the lowest prediction.</p>
-<p>Logistic Regression classified the house into price category 3 instead of predicting a continuous MEDV value.</p>
+<p>Logistic Regression classified the new house into price category 3 instead of predicting a continuous MEDV value. Unlike the six regression models, Logistic Regression predicts a category rather than an exact house price. For comparison with the regression models, its predicted category can be converted into an approximate MEDV estimate using the median MEDV value of the corresponding training category.</p>
 <p>These results demonstrate how the trained models can be used to estimate house values for new samples.</p>
 </div>
 </div>
@@ -10006,14 +10013,15 @@ Name: count, dtype: int64
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h2 id="Question-6:-Evaluate-Model-Performance">Question 6: Evaluate Model Performance<a class="anchor-link" href="#Question-6:-Evaluate-Model-Performance">¶</a></h2><p>In this section, the performance of all seven trained machine learning models will be evaluated using the following metrics:</p>
+<h2 id="Question-6:-Evaluate-Model-Performance">Question 6: Evaluate Model Performance<a class="anchor-link" href="#Question-6:-Evaluate-Model-Performance">¶</a></h2><p>In this section, the performance of the trained machine learning models will be evaluated using appropriate evaluation metrics.</p>
+<p>The six regression models will be evaluated using the following metrics:</p>
 <ul>
-<li><strong>Model Performance Comparison:</strong> Compare the models using R², MAE, and RMSE to identify the best-performing regression model.</li>
 <li><strong>Mean Absolute Error (MAE):</strong> Measures the average absolute difference between actual and predicted house values.</li>
 <li><strong>R-Squared (R²):</strong> Measures how well the model explains the variation in house values.</li>
 <li><strong>Root Mean Squared Error (RMSE):</strong> Measures the square root of the average squared prediction errors.</li>
 </ul>
-<p>The evaluation results will be compared to identify the best-performing model. A higher R² score and lower MAE and RMSE values indicate better regression performance.</p>
+<p>Logistic Regression is a classification model, so its performance will be evaluated separately using classification accuracy. Its predicted categories will also be converted into approximate MEDV estimates for comparison purposes. These converted estimates should be interpreted with caution because Logistic Regression does not directly predict continuous house values.</p>
+<p>The evaluation results will be used to identify the best-performing regression model. A higher R² score and lower MAE and RMSE values indicate better regression performance.</p>
 </div>
 </div>
 </div>
@@ -10220,7 +10228,19 @@ Logistic Regression 5.483925
 </div>
 </div>
 </div>
-</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b9c4d61b">
+</div>
+<div class="jp-Cell jp-MarkdownCell jp-Notebook-cell" id="cell-id=4dd10254">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
+</div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
+<h3 id="Question-6.4:-Evaluate-Logistic-Regression-Using-Classification-Accuracy">Question 6.4: Evaluate Logistic Regression Using Classification Accuracy<a class="anchor-link" href="#Question-6.4:-Evaluate-Logistic-Regression-Using-Classification-Accuracy">¶</a></h3><p>Logistic Regression is a classification model that predicts house-price categories instead of continuous MEDV values. Therefore, classification accuracy is used to evaluate its performance.</p>
+<p>The actual MEDV values from the test dataset are converted into the same five price categories created using the training data. The predicted categories are then compared with the actual categories to calculate the classification accuracy.</p>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=51308a80">
 <div class="jp-Cell-inputWrapper" tabindex="0">
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
@@ -10228,11 +10248,76 @@ Logistic Regression 5.483925
 <div class="jp-InputPrompt jp-InputArea-prompt">In [33]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
-<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Question 6.4: Identify the Best-Performing Model</span>
+<div class="highlight hl-ipython3"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">sklearn.metrics</span><span class="w"> </span><span class="kn">import</span> <span class="n">accuracy_score</span>
 
-<span class="n">best_model</span> <span class="o">=</span> <span class="n">evaluation_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span><span class="n">evaluation_df</span><span class="p">[</span><span class="s2">"R2 Score"</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()]</span>
+<span class="c1"># Convert actual test MEDV values into price categories</span>
+<span class="n">y_test_category</span> <span class="o">=</span> <span class="n">pd</span><span class="o">.</span><span class="n">cut</span><span class="p">(</span>
+    <span class="n">y_test</span><span class="p">,</span>
+    <span class="n">bins</span><span class="o">=</span><span class="n">medv_bins</span><span class="p">,</span>
+    <span class="n">labels</span><span class="o">=</span><span class="kc">False</span><span class="p">,</span>
+    <span class="n">include_lowest</span><span class="o">=</span><span class="kc">True</span>
+<span class="p">)</span>
 
-<span class="nb">print</span><span class="p">(</span><span class="s2">"Best-Performing Model:"</span><span class="p">,</span> <span class="n">best_model</span><span class="p">[</span><span class="s2">"Model"</span><span class="p">])</span>
+<span class="c1"># Calculate Logistic Regression classification accuracy</span>
+<span class="n">logistic_accuracy</span> <span class="o">=</span> <span class="n">accuracy_score</span><span class="p">(</span>
+    <span class="n">y_test_category</span><span class="p">,</span>
+    <span class="n">y_pred_logistic</span>
+<span class="p">)</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Logistic Regression Classification Accuracy:"</span><span class="p">,</span>
+      <span class="nb">round</span><span class="p">(</span><span class="n">logistic_accuracy</span><span class="p">,</span> <span class="mi">4</span><span class="p">))</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Logistic Regression Classification Accuracy (%):"</span><span class="p">,</span>
+      <span class="nb">round</span><span class="p">(</span><span class="n">logistic_accuracy</span> <span class="o">*</span> <span class="mi">100</span><span class="p">,</span> <span class="mi">2</span><span class="p">),</span> <span class="s2">"%"</span><span class="p">)</span>
+</pre></div>
+</div>
+</div>
+</div>
+</div>
+<div class="jp-Cell-outputWrapper">
+<div class="jp-Collapser jp-OutputCollapser jp-Cell-outputCollapser">
+</div>
+<div class="jp-OutputArea jp-Cell-outputArea">
+<div class="jp-OutputArea-child">
+<div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
+<div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
+<pre>Logistic Regression Classification Accuracy: 0.6275
+Logistic Regression Classification Accuracy (%): 62.75 %
+</pre>
+</div>
+</div>
+</div>
+</div>
+</div><div class="jp-Cell jp-CodeCell jp-Notebook-cell" id="cell-id=b9c4d61b">
+<div class="jp-Cell-inputWrapper" tabindex="0">
+<div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
+</div>
+<div class="jp-InputArea jp-Cell-inputArea">
+<div class="jp-InputPrompt jp-InputArea-prompt">In [34]:</div>
+<div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
+<div class="cm-editor cm-s-jupyter">
+<div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Question 6.5: Identify the Best-Performing Regression Model</span>
+
+<span class="c1"># Select only the six regression models</span>
+<span class="n">regression_models</span> <span class="o">=</span> <span class="p">[</span>
+    <span class="s2">"Linear Regression"</span><span class="p">,</span>
+    <span class="s2">"XGBoost"</span><span class="p">,</span>
+    <span class="s2">"Decision Tree"</span><span class="p">,</span>
+    <span class="s2">"Random Forest"</span><span class="p">,</span>
+    <span class="s2">"Lasso Regression"</span><span class="p">,</span>
+    <span class="s2">"Ridge Regression"</span>
+<span class="p">]</span>
+
+<span class="n">regression_evaluation_df</span> <span class="o">=</span> <span class="n">evaluation_df</span><span class="p">[</span>
+    <span class="n">evaluation_df</span><span class="p">[</span><span class="s2">"Model"</span><span class="p">]</span><span class="o">.</span><span class="n">isin</span><span class="p">(</span><span class="n">regression_models</span><span class="p">)</span>
+<span class="p">]</span>
+
+<span class="c1"># Identify the best regression model based on R2 Score</span>
+<span class="n">best_model</span> <span class="o">=</span> <span class="n">regression_evaluation_df</span><span class="o">.</span><span class="n">loc</span><span class="p">[</span>
+    <span class="n">regression_evaluation_df</span><span class="p">[</span><span class="s2">"R2 Score"</span><span class="p">]</span><span class="o">.</span><span class="n">idxmax</span><span class="p">()</span>
+<span class="p">]</span>
+
+<span class="nb">print</span><span class="p">(</span><span class="s2">"Best-Performing Regression Model:"</span><span class="p">,</span> <span class="n">best_model</span><span class="p">[</span><span class="s2">"Model"</span><span class="p">])</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"R2 Score:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">best_model</span><span class="p">[</span><span class="s2">"R2 Score"</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"MAE:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">best_model</span><span class="p">[</span><span class="s2">"MAE"</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span>
 <span class="nb">print</span><span class="p">(</span><span class="s2">"RMSE:"</span><span class="p">,</span> <span class="nb">round</span><span class="p">(</span><span class="n">best_model</span><span class="p">[</span><span class="s2">"RMSE"</span><span class="p">],</span> <span class="mi">4</span><span class="p">))</span>
@@ -10248,7 +10333,7 @@ Logistic Regression 5.483925
 <div class="jp-OutputArea-child">
 <div class="jp-OutputPrompt jp-OutputArea-prompt"></div>
 <div class="jp-RenderedText jp-OutputArea-output" data-mime-type="text/plain" tabindex="0">
-<pre>Best-Performing Model: XGBoost
+<pre>Best-Performing Regression Model: XGBoost
 R2 Score: 0.9108
 MAE: 1.9376
 RMSE: 2.5574
@@ -10264,12 +10349,10 @@ RMSE: 2.5574
 </div>
 <div class="jp-InputArea jp-Cell-inputArea"><div class="jp-InputPrompt jp-InputArea-prompt">
 </div><div class="jp-RenderedHTMLCommon jp-RenderedMarkdown jp-MarkdownOutput" data-mime-type="text/markdown">
-<h3 id="Question-6.4:-Comparison-of-Model-Performance">Question 6.4: Comparison of Model Performance<a class="anchor-link" href="#Question-6.4:-Comparison-of-Model-Performance">¶</a></h3><p>The evaluation results show that XGBoost achieved the best overall performance among the seven models. It obtained the highest R-squared score of <strong>0.9108</strong>, the lowest Mean Absolute Error (MAE) of <strong>1.9376</strong>, and the lowest Root Mean Squared Error (RMSE) of <strong>2.5574</strong>.</p>
-<p>Random Forest was the second-best model, with an R-squared score of <strong>0.8925</strong>, an MAE of <strong>2.0367</strong>, and an RMSE of <strong>2.8072</strong>. Decision Tree performed moderately well, achieving an R-squared score of <strong>0.7571</strong>.</p>
-<p>Linear Regression and Ridge Regression produced similar results, with R-squared scores of 0.6688 and 0.6685, respectively. Lasso Regression achieved an R-squared score of 0.6501.</p>
-<p>Logistic Regression had the lowest performance, with an R-squared score of <strong>0.5899</strong>, an MAE of <strong>3.3765</strong>, and an RMSE of <strong>5.4839</strong>. However, its results should be interpreted carefully because it predicts price categories rather than continuous house values. The MEDV estimates used for evaluation were obtained from the median values of the predicted categories.</p>
-<p><strong>Conclusion:</strong></p>
-<p>XGBoost is the best-performing model for predicting house prices in this experiment. Random Forest also demonstrated strong predictive performance. Based on the evaluation metrics, ensemble-based models, particularly XGBoost and Random Forest, performed better than the other models on this test dataset.</p>
+<h3 id="Question-6.6:-Comparison-of-Model-Performance">Question 6.6: Comparison of Model Performance<a class="anchor-link" href="#Question-6.6:-Comparison-of-Model-Performance">¶</a></h3><p>Based on the evaluation results, XGBoost achieved the best performance among the six regression models, with the lowest MAE (1.9376) and RMSE (2.5574), and the highest R² score (0.9108).</p>
+<p>Random Forest also performed well, achieving an R² score of 0.8925.</p>
+<p>Logistic Regression achieved a classification accuracy of 62.75% when predicting the five house-price categories. Its performance is evaluated separately because it is a classification model rather than a regression model.</p>
+<p>Overall, XGBoost is the best-performing regression model for predicting continuous MEDV values in this assignment.</p>
 </div>
 </div>
 </div>
@@ -10278,7 +10361,7 @@ RMSE: 2.5574
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [34]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [35]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Question 7.1: Combine Actual and Predicted MEDV Values</span>
@@ -10470,7 +10553,7 @@ RMSE: 2.5574
 <div class="jp-Collapser jp-InputCollapser jp-Cell-inputCollapser">
 </div>
 <div class="jp-InputArea jp-Cell-inputArea">
-<div class="jp-InputPrompt jp-InputArea-prompt">In [35]:</div>
+<div class="jp-InputPrompt jp-InputArea-prompt">In [36]:</div>
 <div class="jp-CodeMirrorEditor jp-Editor jp-InputArea-editor" data-type="inline">
 <div class="cm-editor cm-s-jupyter">
 <div class="highlight hl-ipython3"><pre><span></span><span class="c1"># Question 7.2: Save All Test Predictions to a CSV File</span>
